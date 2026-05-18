@@ -3,711 +3,378 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>เงินเดือนออก... เงินหาย ทำไม? 💸</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Wealth Explorer 🚀</title>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#090d16;--card:#0f1420;--card2:#141926;
+  --accent:#6366f1;--accent2:#8b5cf6;--teal:#2dd4bf;--amber:#f59e0b;--rose:#f43f5e;--green:#10b981;
+  --text:#e2e8f0;--muted:#64748b;--border:rgba(255,255,255,0.07);
+}
+html,body{background:var(--bg);color:var(--text);font-family:'Kanit',sans-serif;min-height:100dvh;overflow-x:hidden}
+body{display:flex;flex-direction:column;align-items:center}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+.orb1{width:320px;height:320px;background:radial-gradient(circle,rgba(99,102,241,0.12),transparent 70%);top:-80px;right:-80px}
+.orb2{width:280px;height:280px;background:radial-gradient(circle,rgba(45,212,191,0.08),transparent 70%);bottom:80px;left:-60px}
+.screen{display:none;flex-direction:column;align-items:center;width:100%;max-width:430px;min-height:100dvh;position:relative}
+.screen.active{display:flex}
 
-  :root {
-    --bg: #0D0D14;
-    --card: #161622;
-    --accent: #F5C842;
-    --accent2: #FF6B6B;
-    --accent3: #4ECDC4;
-    --text: #F0EEE9;
-    --muted: #8885A0;
-    --border: rgba(255,255,255,0.08);
-    --green: #56E39F;
-    --red: #FF6B6B;
-  }
+/* SPLASH */
+#splash{justify-content:center;text-align:center;padding:3rem 1.5rem 2rem}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.splash-eyebrow{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);padding:4px 16px;border-radius:20px;display:inline-block;margin-bottom:1.2rem}
+.pill-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:2.5rem}
+.pill{padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid var(--border);color:var(--muted)}
+.btn{width:100%;padding:17px;border-radius:16px;border:none;font-size:16px;font-weight:700;font-family:'Kanit',sans-serif;cursor:pointer;transition:transform .15s,opacity .15s;position:relative;z-index:1}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 32px rgba(99,102,241,0.35)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);margin-top:10px;font-size:14px}
+.btn-line{background:linear-gradient(135deg,#06C755,#00A041);color:#fff;box-shadow:0 8px 24px rgba(6,199,85,0.35);display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px}
 
-  html, body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Kanit', sans-serif;
-    font-weight: 400;
-    min-height: 100dvh;
-    overflow-x: hidden;
-  }
+/* QUIZ HEADER */
+.qhdr{width:100%;padding:1.1rem 1.5rem .9rem;display:flex;align-items:center;gap:10px;background:var(--bg);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border)}
+.prog-track{flex:1;height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:3px;transition:width .45s cubic-bezier(.34,1.56,.64,1)}
+.q-cnt{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.star-badge{padding:4px 12px;background:rgba(245,158,11,0.12);border-radius:20px;font-size:12px;font-weight:700;color:var(--amber);white-space:nowrap}
 
-  body { display: flex; flex-direction: column; align-items: center; }
+/* QUIZ BODY */
+.qbody{width:100%;padding:1.4rem 1.5rem 2rem;flex:1;display:flex;flex-direction:column}
+.q-cat{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--teal);margin-bottom:10px}
+.q-emoji{font-size:44px;text-align:center;margin-bottom:1rem;display:block}
+.q-text{font-size:19px;font-weight:700;line-height:1.45;margin-bottom:1.4rem;color:#fff}
+.choices{display:flex;flex-direction:column;gap:9px;margin-bottom:.8rem}
+.choice{width:100%;padding:15px 17px;border-radius:13px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:14px;font-weight:500;font-family:'Kanit',sans-serif;cursor:pointer;text-align:left;transition:border-color .15s,background .15s,transform .1s;display:flex;align-items:center;gap:11px;line-height:1.4}
+.choice:active{transform:scale(.98)}
+.choice-lbl{width:24px;height:24px;border-radius:7px;border:1.5px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:var(--muted)}
+.choice.correct{border-color:var(--green);background:rgba(16,185,129,0.1)}
+.choice.correct .choice-lbl{background:var(--green);border-color:var(--green);color:#090d16}
+.choice.wrong{border-color:var(--rose);background:rgba(244,63,94,0.1)}
+.choice.wrong .choice-lbl{background:var(--rose);border-color:var(--rose);color:#fff}
+.choice.dim{cursor:default;opacity:.45}
 
-  .screen {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    max-width: 420px;
-    min-height: 100dvh;
-    padding: 0;
-    position: relative;
-    overflow: hidden;
-  }
-  .screen.active { display: flex; }
+/* TIP BOX — beautiful card style */
+.tip-box{display:none;margin-top:12px;border-radius:16px;overflow:hidden;animation:slideUp .35s ease}
+.tip-box.show{display:block}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.tip-inner{display:flex;gap:0;background:var(--card2);border:1px solid rgba(99,102,241,0.2)}
+.tip-accent-bar{width:4px;flex-shrink:0;background:linear-gradient(180deg,var(--accent),var(--teal))}
+.tip-content{padding:12px 14px;flex:1}
+.tip-mascot{width:52px;height:52px;object-fit:contain;flex-shrink:0;align-self:center;margin-right:4px;border-radius:8px}
+.tip-label{font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.tip-text{font-size:13px;color:var(--text);line-height:1.65;font-weight:400}
 
-  /* ========= SPLASH ========= */
-  #splash {
-    background: var(--bg);
-    justify-content: center;
-    text-align: center;
-    padding: 2rem 1.5rem;
-    gap: 0;
-  }
+.next-wrap{margin-top:auto;padding-top:1rem}
+.btn-next{width:100%;padding:15px;border-radius:15px;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:15px;font-weight:700;font-family:'Kanit',sans-serif;cursor:pointer;display:none;transition:transform .15s}
+.btn-next:active{transform:scale(.98)}
 
-  .splash-emoji {
-    font-size: 72px;
-    animation: float 3s ease-in-out infinite;
-    margin-bottom: 1.5rem;
-    display: block;
-  }
+/* NAME */
+#nameform{justify-content:center;text-align:center;padding:3rem 1.5rem 2rem}
+.nf-input{width:100%;padding:15px 17px;border-radius:13px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;font-family:'Kanit',sans-serif;font-weight:500;outline:none;margin-bottom:10px;transition:border-color .2s}
+.nf-input:focus{border-color:var(--accent)}
+.skip{font-size:12px;color:var(--muted);cursor:pointer;margin-top:12px;text-decoration:underline;text-underline-offset:3px}
 
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
-  }
+/* DASHBOARD */
+#dashboard{padding:1.4rem 1.2rem 3rem;gap:0;overflow-y:auto}
+.score-ring{width:130px;height:130px;border-radius:50%;border:3px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto .9rem;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.score-num{font-size:44px;font-weight:800;color:var(--accent);line-height:1}
+.score-sub{font-size:11px;color:var(--muted)}
+.dash-title{font-size:20px;font-weight:800;color:#fff;margin-bottom:4px;text-align:center}
+.dash-desc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:1.4rem;text-align:center}
 
-  .splash-title {
-    font-size: 28px;
-    font-weight: 800;
-    line-height: 1.2;
-    margin-bottom: 0.5rem;
-    color: var(--accent);
-    letter-spacing: -0.5px;
-  }
+/* METRIC GRID */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;width:100%}
+.mcard{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px}
+.mcard-hdr{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.mcard-lbl{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.mcard-val{font-size:22px;font-weight:800;line-height:1;margin-bottom:5px}
+.mcard-bar{height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden;margin-bottom:6px}
+.mcard-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+.mcard-status{font-size:11px;font-weight:600}
+.fill-green{background:linear-gradient(90deg,#10b981,#2dd4bf)}
+.fill-amber{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.fill-rose{background:linear-gradient(90deg,#f43f5e,#e11d48)}
+.fill-indigo{background:linear-gradient(90deg,#6366f1,#8b5cf6)}
+.c-teal{color:#2dd4bf}.c-amber{color:#f59e0b}.c-rose{color:#f43f5e}.c-indigo{color:#6366f1}
 
-  .splash-sub {
-    font-size: 15px;
-    color: var(--muted);
-    margin-bottom: 2.5rem;
-    line-height: 1.6;
-  }
+/* EVENT LOG */
+.section-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:15px;margin-bottom:12px;width:100%}
+.section-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.elog-item{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)}
+.elog-item:last-child{border-bottom:none;padding-bottom:0}
+.elog-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.elog-q{font-size:11px;color:var(--muted);margin-bottom:2px}
+.elog-a{font-size:13px;font-weight:600;color:var(--text)}
 
-  .badges {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-    flex-wrap: wrap;
-    margin-bottom: 2.5rem;
-  }
-
-  .badge {
-    padding: 5px 14px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 500;
-    border: 1px solid var(--border);
-    color: var(--muted);
-  }
-
-  .btn-primary {
-    width: 100%;
-    padding: 18px;
-    border-radius: 16px;
-    border: none;
-    background: var(--accent);
-    color: #0D0D14;
-    font-size: 17px;
-    font-weight: 700;
-    font-family: 'Kanit', sans-serif;
-    cursor: pointer;
-    transition: transform 0.15s, opacity 0.15s;
-    letter-spacing: 0.3px;
-  }
-  .btn-primary:active { transform: scale(0.97); opacity: 0.9; }
-
-  .btn-secondary {
-    width: 100%;
-    padding: 16px;
-    border-radius: 16px;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--text);
-    font-size: 15px;
-    font-weight: 500;
-    font-family: 'Kanit', sans-serif;
-    cursor: pointer;
-    transition: background 0.15s;
-    margin-top: 10px;
-  }
-  .btn-secondary:active { background: rgba(255,255,255,0.05); }
-
-  .dots-bg {
-    position: absolute;
-    width: 300px;
-    height: 300px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(245,200,66,0.08) 0%, transparent 70%);
-    top: -50px;
-    right: -80px;
-    pointer-events: none;
-  }
-
-  /* ========= QUIZ ========= */
-  #quiz {
-    background: var(--bg);
-    padding: 0;
-  }
-
-  .quiz-header {
-    width: 100%;
-    padding: 1.2rem 1.5rem 1rem;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    background: var(--bg);
-    z-index: 10;
-  }
-
-  .progress-track {
-    flex: 1;
-    height: 6px;
-    background: rgba(255,255,255,0.1);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-
-  .progress-fill {
-    height: 100%;
-    background: var(--accent);
-    border-radius: 3px;
-    transition: width 0.4s cubic-bezier(0.34,1.56,0.64,1);
-  }
-
-  .q-counter {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-    white-space: nowrap;
-  }
-
-  .score-badge {
-    padding: 4px 12px;
-    background: rgba(245,200,66,0.12);
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--accent);
-    white-space: nowrap;
-  }
-
-  .quiz-body {
-    width: 100%;
-    padding: 1.5rem 1.5rem 2rem;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .q-category {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--accent3);
-    margin-bottom: 10px;
-  }
-
-  .q-text {
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 1.4;
-    margin-bottom: 1.5rem;
-    color: var(--text);
-  }
-
-  .q-emoji {
-    font-size: 42px;
-    margin-bottom: 1rem;
-    display: block;
-    text-align: center;
-  }
-
-  .choices {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 1rem;
-  }
-
-  .choice-btn {
-    width: 100%;
-    padding: 16px 18px;
-    border-radius: 14px;
-    border: 1.5px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    font-size: 15px;
-    font-weight: 500;
-    font-family: 'Kanit', sans-serif;
-    cursor: pointer;
-    text-align: left;
-    transition: border-color 0.15s, background 0.15s, transform 0.1s;
-    line-height: 1.4;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .choice-btn:active { transform: scale(0.98); }
-
-  .choice-btn .choice-label {
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    border: 1.5px solid rgba(255,255,255,0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 700;
-    flex-shrink: 0;
-    transition: all 0.15s;
-    color: var(--muted);
-  }
-
-  .choice-btn.correct { border-color: var(--green); background: rgba(86,227,159,0.1); }
-  .choice-btn.correct .choice-label { background: var(--green); border-color: var(--green); color: #0D0D14; }
-  .choice-btn.wrong { border-color: var(--red); background: rgba(255,107,107,0.1); }
-  .choice-btn.wrong .choice-label { background: var(--red); border-color: var(--red); color: white; }
-  .choice-btn.disabled { cursor: default; opacity: 0.55; }
-
-  .feedback-box {
-    border-radius: 14px;
-    padding: 14px 16px;
-    margin-top: 4px;
-    font-size: 14px;
-    line-height: 1.6;
-    display: none;
-  }
-  .feedback-box.show { display: block; animation: slideUp 0.3s ease; }
-  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-  .feedback-box.correct-fb { background: rgba(86,227,159,0.1); border: 1px solid rgba(86,227,159,0.3); color: #56E39F; }
-  .feedback-box.wrong-fb { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); color: #FF9B9B; }
-
-  .next-btn-wrap {
-    margin-top: auto;
-    padding-top: 1rem;
-  }
-
-  /* ========= RESULT ========= */
-  #result {
-    background: var(--bg);
-    padding: 2rem 1.5rem;
-    text-align: center;
-    justify-content: center;
-    gap: 0;
-  }
-
-  .result-ring {
-    width: 140px;
-    height: 140px;
-    border-radius: 50%;
-    border: 4px solid var(--accent);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 1.5rem;
-    position: relative;
-    animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
-  }
-
-  @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-  .result-score {
-    font-size: 48px;
-    font-weight: 800;
-    color: var(--accent);
-    line-height: 1;
-  }
-
-  .result-total { font-size: 15px; color: var(--muted); }
-
-  .result-title {
-    font-size: 24px;
-    font-weight: 800;
-    margin-bottom: 8px;
-    line-height: 1.3;
-  }
-
-  .result-desc {
-    font-size: 14px;
-    color: var(--muted);
-    margin-bottom: 2rem;
-    line-height: 1.7;
-  }
-
-  .result-breakdown {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 2rem;
-  }
-
-  .rb-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 14px;
-    text-align: left;
-  }
-
-  .rb-icon { font-size: 22px; flex-shrink: 0; }
-
-  .rb-label { font-size: 13px; color: var(--muted); flex: 1; }
-
-  .rb-status { font-size: 13px; font-weight: 600; }
-  .rb-status.ok { color: var(--green); }
-  .rb-status.ng { color: var(--red); }
-
-  .cta-box {
-    width: 100%;
-    background: rgba(245,200,66,0.08);
-    border: 1px solid rgba(245,200,66,0.25);
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 1.2rem;
-    text-align: center;
-  }
-
-  .cta-box p { font-size: 14px; color: var(--muted); line-height: 1.6; }
-  .cta-box strong { color: var(--accent); font-weight: 700; }
-
-  .confetti-dot {
-    position: fixed;
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    pointer-events: none;
-    animation: fall linear forwards;
-    top: -10px;
-  }
-
-  @keyframes fall {
-    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
-  }
-
-  /* ========= NAME FORM ========= */
-  #nameform {
-    background: var(--bg);
-    padding: 2rem 1.5rem;
-    justify-content: center;
-    text-align: center;
-    gap: 0;
-  }
-
-  .nf-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
-  .nf-sub { font-size: 14px; color: var(--muted); margin-bottom: 2rem; line-height: 1.6; }
-
-  .nf-input {
-    width: 100%;
-    padding: 16px 18px;
-    border-radius: 14px;
-    border: 1.5px solid var(--border);
-    background: var(--card);
-    color: var(--text);
-    font-size: 16px;
-    font-family: 'Kanit', sans-serif;
-    font-weight: 500;
-    outline: none;
-    margin-bottom: 10px;
-    transition: border-color 0.2s;
-  }
-  .nf-input:focus { border-color: var(--accent); }
-
-  .skip-link {
-    font-size: 13px;
-    color: var(--muted);
-    cursor: pointer;
-    margin-top: 12px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
+/* CTA CARD */
+.cta-card{background:linear-gradient(135deg,rgba(6,199,85,0.1),rgba(0,160,65,0.08));border:1px solid rgba(6,199,85,0.25);border-radius:18px;padding:18px;margin-bottom:14px;width:100%;text-align:center}
+.cta-title{font-size:15px;font-weight:800;color:#fff;margin-bottom:6px}
+.cta-sub{font-size:13px;color:rgba(255,255,255,0.6);line-height:1.7;margin-bottom:14px}
+.line-id-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(6,199,85,0.15);border:1px solid rgba(6,199,85,0.3);border-radius:24px;padding:6px 16px;font-size:13px;font-weight:700;color:#06C755;margin-bottom:14px}
 </style>
 </head>
 <body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
 
-<!-- ===== SPLASH ===== -->
+<!-- SPLASH -->
 <div class="screen active" id="splash">
-  <div class="dots-bg"></div>
-  <span class="splash-emoji">💸</span>
-  <div class="splash-title">เงินเดือนออก...<br>เงินหาย ทำไม?</div>
-  <div class="splash-sub" style="margin-top:8px">ทดสอบ IQ การเงินของคุณ<br>5 ข้อ · จบใน 2 นาที</div>
-  <div class="badges">
-    <div class="badge">⏱ 2 นาที</div>
-    <div class="badge">🧠 5 ข้อ</div>
-    <div class="badge">🎁 รับผลวิเคราะห์</div>
-  </div>
-  <div style="width:100%">
-    <button class="btn-primary" onclick="startQuiz()">เริ่มเลย! →</button>
-  </div>
-</div>
-
-<!-- ===== QUIZ ===== -->
-<div class="screen" id="quiz">
-  <div class="quiz-header">
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  <div style="font-size:72px;margin-bottom:1.5rem;margin-top:1rem;position:relative;z-index:1">💸</div>
+  <div style="width:100%;padding:0 1.5rem;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1">
+    <div class="splash-eyebrow">เช็กสุขภาพการเงิน</div>
+    <div style="font-size:28px;font-weight:800;line-height:1.25;color:#fff;margin-bottom:.6rem">เงินเดือนออก...<br>เงินหายไปไหน?</div>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:2.5rem;line-height:1.7">5 คำถามชีวิตจริง ไม่ต้องกรอกตัวเลข<br>รู้สุขภาพการเงินตัวเองทันที</div>
+    <div class="pill-row">
+      <div class="pill">⏱ 2 นาที</div>
+      <div class="pill">🧠 5 ข้อ</div>
+      <div class="pill">📊 ดูผลทันที</div>
     </div>
-    <div class="q-counter" id="qCounter">1 / 5</div>
-    <div class="score-badge" id="scoreBadge">⭐ 0</div>
+    <button class="btn btn-primary" onclick="startQuiz()">เริ่มเลย! →</button>
   </div>
-
-  <div class="quiz-body" id="quizBody"></div>
 </div>
 
-<!-- ===== NAME FORM ===== -->
+<!-- QUIZ -->
+<div class="screen" id="quiz">
+  <div class="qhdr">
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="q-cnt" id="qCnt">1 / 5</div>
+  </div>
+  <div class="qbody" id="qBody"></div>
+</div>
+
+<!-- NAME -->
 <div class="screen" id="nameform">
-  <div class="dots-bg"></div>
-  <div style="font-size:52px;margin-bottom:1rem">🏆</div>
-  <div class="nf-title">ทำได้ดีมาก!</div>
-  <div class="nf-sub">ใส่ชื่อเพื่อรับผลวิเคราะห์<br>สุขภาพการเงินส่วนตัว</div>
-  <input class="nf-input" type="text" id="nameInput" placeholder="ชื่อของคุณ (ไม่บังคับ)" maxlength="30">
-  <button class="btn-primary" onclick="goToResult()">ดูผลลัพธ์ →</button>
-  <div class="skip-link" onclick="goToResult()">ข้ามขั้นตอนนี้</div>
+  <div style="font-size:64px;margin-top:3rem;margin-bottom:1rem">🏆</div>
+  <div style="padding:0 1.5rem;text-align:center;width:100%">
+    <div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px">ทำได้ดีมาก!</div>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:2rem;line-height:1.7">ใส่ชื่อเพื่อดูรายงานยานส่วนตัว<br>หรือข้ามก็ได้ ไม่บังคับ</div>
+    <input class="nf-input" type="text" id="nameInput" placeholder="ชื่อของคุณ" maxlength="30">
+    <button class="btn btn-primary" onclick="showDash()">ดูผลสุขภาพการเงินของฉัน →</button>
+    <div class="skip" onclick="showDash()">ข้ามขั้นตอนนี้</div>
+  </div>
 </div>
 
-<!-- ===== RESULT ===== -->
-<div class="screen" id="result">
-  <div class="dots-bg"></div>
-  <div class="result-ring">
-    <div class="result-score" id="finalScore">0</div>
-    <div class="result-total" id="finalTotal">/ 5</div>
+<!-- DASHBOARD -->
+<div class="screen" id="dashboard">
+  <div style="width:100%;padding:1.5rem 0 1rem;text-align:center">
+    <div id="dEmoji" style="font-size:72px;margin-bottom:.8rem;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)">💸</div>
+    <div class="dash-title" id="dTitle">ผลสุขภาพการเงิน</div>
+    <div class="dash-desc" id="dDesc"></div>
   </div>
-  <div class="result-title" id="resultTitle"></div>
-  <div class="result-desc" id="resultDesc"></div>
-  <div class="result-breakdown" id="resultBreakdown"></div>
-  <div class="cta-box">
-    <p><strong>🎯 อยากรู้ตัวเลขจริงของตัวเอง?</strong><br>คุยกับผู้เชี่ยวชาญด้านการวางแผนการเงินที่บูธ<br>วิเคราะห์ฟรี · ไม่มีข้อผูกมัด</p>
+
+  <div class="metric-grid">
+    <div class="mcard">
+      <div class="mcard-hdr"><span>💧</span><span class="mcard-lbl">เงินสำรอง</span></div>
+      <div class="mcard-val c-teal" id="mv-liq">—</div>
+      <div class="mcard-bar"><div class="mcard-fill" id="mf-liq" style="width:0%"></div></div>
+      <div class="mcard-status" id="ms-liq"></div>
+    </div>
+    <div class="mcard">
+      <div class="mcard-hdr"><span>💰</span><span class="mcard-lbl">วินัยออม</span></div>
+      <div class="mcard-val c-amber" id="mv-sav">—</div>
+      <div class="mcard-bar"><div class="mcard-fill" id="mf-sav" style="width:0%"></div></div>
+      <div class="mcard-status" id="ms-sav"></div>
+    </div>
+    <div class="mcard">
+      <div class="mcard-hdr"><span>⚖️</span><span class="mcard-lbl">ภาระหนี้</span></div>
+      <div class="mcard-val c-rose" id="mv-debt">—</div>
+      <div class="mcard-bar"><div class="mcard-fill" id="mf-debt" style="width:0%"></div></div>
+      <div class="mcard-status" id="ms-debt"></div>
+    </div>
+    <div class="mcard">
+      <div class="mcard-hdr"><span>📈</span><span class="mcard-lbl">ความมั่งคั่ง</span></div>
+      <div class="mcard-val c-indigo" id="mv-nw">—</div>
+      <div class="mcard-bar"><div class="mcard-fill" id="mf-nw" style="width:0%"></div></div>
+      <div class="mcard-status" id="ms-nw"></div>
+    </div>
   </div>
-  <button class="btn-primary" onclick="playAgain()" style="margin-bottom:10px">เล่นอีกครั้ง 🔄</button>
-  <button class="btn-secondary" onclick="window.close()">ปิด</button>
+
+  <div class="section-card">
+    <div class="section-title">📋 สรุปคำตอบของคุณ</div>
+    <div id="eLogItems"></div>
+  </div>
+
+  <!-- CTA LINE -->
+  <div class="cta-card">
+    <div class="cta-title">🎯 อยากรู้ตัวเลขจริงของตัวเอง?</div>
+    <div class="cta-sub">คุยกับผู้เชี่ยวชาญด้านการวางแผนการเงินได้เลย<br>วิเคราะห์ฟรี · ไม่มีข้อผูกมัด</div>
+    <div class="line-id-chip">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#06C755"><path d="M12 2C6.477 2 2 6.145 2 11.259c0 4.548 3.591 8.346 8.438 9.088.328.071.775.217.888.499.102.256.067.657.033.916l-.144.864c-.044.256-.202 1.002.878.546 1.08-.456 5.831-3.434 7.955-5.878C21.405 15.394 22 13.4 22 11.259 22 6.145 17.523 2 12 2z"/></svg>
+      @phillipdc
+    </div>
+    <a href="https://line.me/R/ti/p/@phillipdc" target="_blank" style="display:block;text-decoration:none">
+      <button class="btn btn-line" style="margin-bottom:0">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.477 2 2 6.145 2 11.259c0 4.548 3.591 8.346 8.438 9.088.328.071.775.217.888.499.102.256.067.657.033.916l-.144.864c-.044.256-.202 1.002.878.546 1.08-.456 5.831-3.434 7.955-5.878C21.405 15.394 22 13.4 22 11.259 22 6.145 17.523 2 12 2z"/></svg>
+        แอด LINE เพื่อรับคำแนะนำฟรี
+      </button>
+    </a>
+  </div>
+
+  <button class="btn btn-primary" onclick="restart()" style="margin-bottom:10px">ทำแบบทดสอบอีกครั้ง 🔄</button>
+  <button class="btn btn-ghost" style="margin-bottom:2rem" onclick="window.close()">ปิด</button>
 </div>
 
 <script>
-var questions = [
-  {
-    cat: "💰 เงินฉุกเฉิน",
-    emoji: "😨",
-    q: "ถ้าตกงานพรุ่งนี้ คุณจะอยู่ได้กี่เดือนโดยไม่ต้องกู้?",
-    choices: ["ไม่ถึง 1 เดือน", "1–2 เดือน", "3–6 เดือน", "มากกว่า 6 เดือน"],
-    correct: 2,
-    feedbackRight: "✅ ถูกต้อง! เงินสำรอง 3–6 เดือนคือเกราะป้องกันขั้นแรก ก่อนคิดเรื่องลงทุน",
-    feedbackWrong: "💡 เกณฑ์มาตรฐาน: ควรมีเงินสำรอง 3–6 เดือน เป็นเกราะก่อนทุกอย่าง",
-    topic: "liquidity"
-  },
-  {
-    cat: "📊 อัตราการออม",
-    emoji: "🐷",
-    q: "คนที่อยากเกษียณมีอิสระ ควรออมกี่เปอร์เซ็นต์ของรายได้?",
-    choices: ["5% ก็พอแล้ว", "อย่างน้อย 10%", "อย่างน้อย 20%", "ยิ่งมากยิ่งดี ไม่มีเกณฑ์"],
-    correct: 2,
-    feedbackRight: "✅ ใช่เลย! 20%+ คือเกณฑ์สำหรับคนอยากเกษียณเร็ว ขั้นต่ำอยู่ที่ 10%",
-    feedbackWrong: "💡 ขั้นต่ำ 10% แต่ถ้าอยากมีอิสระทางการเงินเร็ว ต้องดัน 20% ขึ้นไป",
-    topic: "savings"
-  },
-  {
-    cat: "🏦 ภาระหนี้",
-    emoji: "😅",
-    q: "ถ้าผ่อนหนี้รวมเกิน 50% ของเงินเดือนทุกเดือน หมายความว่าอะไร?",
-    choices: ["ปกติมาก คนส่วนใหญ่เป็นแบบนี้", "เสี่ยง ควรเริ่มแก้ไข", "คุณทำงานเพื่อธนาคาร ไม่ใช่ตัวเอง", "ข้อ 2 และ 3 ถูกทั้งคู่"],
-    correct: 3,
-    feedbackRight: "✅ เข้าใจดีมาก! ภาระหนี้เกิน 50% = ทำงานเพื่อธนาคาร เสี่ยงหนักมาก",
-    feedbackWrong: "💡 ภาระหนี้ไม่ควรเกิน 35–45% หากเกิน 50% ถือว่าวิกฤต ต้องเร่งแก้ไข",
-    topic: "debt"
-  },
-  {
-    cat: "🧮 กฎการออม",
-    emoji: "🤔",
-    q: "วิธีออมเงินที่ได้ผลที่สุดคือวิธีไหน?",
-    choices: ["ออมเงินที่เหลือจากใช้จ่าย", "หักออมทันทีที่เงินเข้า ก่อนใช้", "ลงทุนในสิ่งที่รู้สึกดี", "รอให้รายได้สูงขึ้นก่อนค่อยออม"],
-    correct: 1,
-    feedbackRight: "✅ Pay Yourself First! หักออมก่อนใช้ คือหัวใจของวินัยการเงิน",
-    feedbackWrong: "💡 'Pay Yourself First' — หักออมทันทีที่เงินเข้า ก่อนค่าอาหาร ก่อนทุกอย่าง",
-    topic: "savings"
-  },
-  {
-    cat: "📈 ความมั่งคั่ง",
-    emoji: "💎",
-    q: "สูตรประเมินความมั่งคั่งที่ควรมีตามอายุ (Net Worth Target) คือ?",
-    choices: ["รายได้ต่อปี × 10", "อายุ × รายได้ต่อปี ÷ 10", "เงินเก็บ - หนี้สิน", "ไม่มีสูตรตายตัว"],
-    correct: 1,
-    feedbackRight: "✅ ถูกต้อง! อายุ × รายได้ต่อปี ÷ 10 คือเป้าหมายที่ควรมีตามช่วงอายุ",
-    feedbackWrong: "💡 สูตร: อายุ × รายได้ต่อปี ÷ 10 เช่น อายุ 35 รายได้ปีละ 360,000 บาท → ควรมี 1,260,000 บาท",
-    topic: "networth"
-  }
+var MASCOT='https://drive.google.com/uc?export=view&id=1RFw4iRr8OfZnSNzS3KCROx8S3rKGtz5b';
+
+var Qs=[
+  {cat:"💧 เงินสำรอง",emoji:"😨",topic:"liq",
+   q:"ถ้าวันนี้โทรศัพท์หาย ป่วยกะทันหัน หรือเจอเรื่องฉุกเฉิน คุณมีเงินจ่ายทันทีไหม?",
+   choices:["มีแน่ ไม่เดือดร้อน","พอไหวแต่จะหืดจับ","ต้องกู้เพื่อนหรือขอผ่อน","ไม่มีเลย ตกใจมากถ้าเกิดขึ้น"],
+   best:0,scores:[100,55,20,5],
+   tip:"เงินสำรองฉุกเฉิน 3–6 เดือนของค่าใช้จ่าย คือเกราะป้องกันชีวิตก่อนคิดเรื่องอื่น"},
+  {cat:"💰 วินัยการออม",emoji:"🐷",topic:"sav",
+   q:"ปกติคุณออมเงินยังไง?",
+   choices:["หักออมก่อนเลยทุกครั้งที่เงินเข้า","ออมเงินที่เหลือหลังใช้จ่าย","ตั้งใจออม แต่มักไม่มีเหลือ","ยังไม่ได้ออมเลย"],
+   best:0,scores:[100,55,20,5],
+   tip:"'หักออมก่อน' ทันทีที่เงินเข้า เหมือนจ่ายบิลตัวเอง ไม่รอเงินเหลือ คือหัวใจของวินัยการเงิน"},
+  {cat:"⚖️ ภาระหนี้",emoji:"😅",topic:"debt",
+   q:"เงินเดือนคุณหมดไปกับการผ่อนต่างๆ มากแค่ไหน?",
+   choices:["น้อยมาก ไม่มีหนี้เลย","ประมาณ 1 ใน 3 ของเงินเดือน","เกินครึ่งของเงินเดือน","เกือบหมดเลย แทบไม่เหลือใช้"],
+   best:0,scores:[100,75,20,5],
+   tip:"ภาระหนี้ที่ดีควรไม่เกิน 1 ใน 3 ของรายได้ ถ้าเกินครึ่งแปลว่าทำงานเพื่อธนาคารมากกว่าตัวเอง"},
+  {cat:"💸 นิสัยการเงิน",emoji:"🤔",topic:"sav2",
+   q:"สิ้นเดือนคุณมักรู้สึกยังไง?",
+   choices:["โล่งใจ มีเงินเหลือตามแผน","พอดีๆ ไม่เหลือไม่ขาด","งงว่าเงินหายไปไหน","ต้องยืมหรือรูดบัตรประทังก่อน"],
+   best:0,scores:[100,60,15,5],
+   tip:"ถ้าเงินหายไปเองทุกเดือน นั่นคือสัญญาณว่ายังไม่มีแผนการเงินที่ชัดเจน"},
+  {cat:"📈 ความมั่งคั่ง",emoji:"💎",topic:"nw",
+   q:"ถ้าหยุดทำงานวันนี้ คุณจะอยู่ได้นานแค่ไหน?",
+   choices:["อยู่ได้สบายหลายปี","อยู่ได้ 1–2 ปี","อยู่ได้ไม่กี่เดือน","ต้องหางานใหม่ทันที"],
+   best:0,scores:[100,65,25,5],
+   tip:"ความมั่งคั่งที่แท้จริงวัดจาก 'ถ้าไม่ทำงาน จะอยู่ได้นานแค่ไหน' ยิ่งนานยิ่งมีอิสระทางการเงิน"}
 ];
 
-var currentQ = 0;
-var score = 0;
-var answered = false;
-var results = [];
+var cur=0,score=0,answered=false,picks=[];
 
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  window.scrollTo(0, 0);
+  window.scrollTo(0,0);
+}
+function startQuiz(){cur=0;score=0;answered=false;picks=[];showScreen('quiz');renderQ();}
+
+function renderQ(){
+  answered=false;
+  var q=Qs[cur];
+  document.getElementById('progFill').style.width=((cur/Qs.length)*100)+'%';
+  document.getElementById('qCnt').textContent=(cur+1)+' / '+Qs.length;
+  var lbls=['A','B','C','D'];
+  document.getElementById('qBody').innerHTML=
+    '<div class="q-cat">'+q.cat+'</div>'+
+    '<span class="q-emoji">'+q.emoji+'</span>'+
+    '<div class="q-text">'+q.q+'</div>'+
+    '<div class="choices">'+
+    q.choices.map((c,i)=>'<button class="choice" onclick="pick('+i+')" id="ch'+i+'"><div class="choice-lbl">'+lbls[i]+'</div><div style="flex:1">'+c+'</div></button>').join('')+
+    '</div>'+
+    '<div class="tip-box" id="tipBox">'+
+      '<div class="tip-inner">'+
+        '<div class="tip-accent-bar"></div>'+
+        '<div class="tip-content">'+
+          '<div class="tip-label">💡 ความรู้การเงิน</div>'+
+          '<div class="tip-text">'+q.tip+'</div>'+
+        '</div>'+
+        '<img class="tip-mascot" src="'+MASCOT+'" alt="" onerror="this.style.display=\'none\'">'+
+      '</div>'+
+    '</div>'+
+    '<div class="next-wrap"><button class="btn-next" id="btnNext" onclick="nextQ()">'+(cur===Qs.length-1?'ดูผลลัพธ์ 🎉':'ข้อถัดไป →')+'</button></div>';
 }
 
-function startQuiz() {
-  currentQ = 0; score = 0; results = []; answered = false;
-  showScreen('quiz');
-  renderQuestion();
+function pick(idx){
+  if(answered)return;
+  answered=true;
+  var q=Qs[cur];
+  if(idx===q.best)score++;
+  picks.push({q:q.q,a:q.choices[idx],topic:q.topic,pct:q.scores[idx],cat:q.cat});
+  document.querySelectorAll('.choice').forEach((b,i)=>{
+    b.classList.add('dim');
+    if(i===q.best)b.classList.add('correct');
+    else if(i===idx&&idx!==q.best)b.classList.add('wrong');
+  });
+  document.getElementById('tipBox').classList.add('show');
+  document.getElementById('btnNext').style.display='block';
 }
 
-function renderQuestion() {
-  var q = questions[currentQ];
-  answered = false;
+function nextQ(){cur++;if(cur>=Qs.length)showScreen('nameform');else renderQ();}
 
-  document.getElementById('progressFill').style.width = ((currentQ / questions.length) * 100) + '%';
-  document.getElementById('qCounter').textContent = (currentQ + 1) + ' / ' + questions.length;
-  document.getElementById('scoreBadge').textContent = '⭐ ' + score;
+function getPct(topics){
+  var vals=picks.filter(p=>topics.includes(p.topic)).map(p=>p.pct);
+  return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):50;
+}
 
-  var labels = ['A', 'B', 'C', 'D'];
-  var choicesHtml = q.choices.map(function(c, i) {
-    return '<button class="choice-btn" onclick="answer(' + i + ')" id="choice-' + i + '">' +
-      '<div class="choice-label">' + labels[i] + '</div>' +
-      '<div style="flex:1">' + c + '</div>' +
-      '</button>';
+function showDash(){
+  showScreen('dashboard');
+  var name=document.getElementById('nameInput').value.trim();
+  var pct=score/Qs.length;
+  var emojis=['😰','😅','🙂','💪','🏆'];
+  var tier=Math.min(4,score);
+  document.getElementById('dEmoji').textContent=emojis[tier];
+  var tiers=[
+    ['ต้องเริ่มวางแผนด่วน 🚨','ตอนนี้ยังมีช่องโหว่อยู่หลายจุด แต่ทุกอย่างแก้ได้ ขอแค่รู้ว่าจะเริ่มตรงไหน'],
+    ['มีจุดที่ต้องปรับ ⚠️','ดีในบางด้าน แต่ยังมีจุดที่ต้องเสริมให้แข็งแรงขึ้น'],
+    ['สุขภาพการเงินดี ✅','อยู่ในเกณฑ์ที่ดี ยังมีโอกาสพัฒนาให้มั่นคงยิ่งขึ้น'],
+    ['สุขภาพการเงินแข็งแกร่ง 💪','ยอดเยี่ยม! มีวินัยและบริหารการเงินได้ดีในหลายด้าน'],
+    ['นักวางแผนการเงินตัวจริง 🏆','สุดยอด! สุขภาพการเงินแข็งแกร่งครบทุกด้าน']
+  ];
+  var tier=Math.min(4,score);
+  document.getElementById('dTitle').textContent=(name?name+' ':'')+tiers[tier][0];
+  document.getElementById('dDesc').textContent=tiers[tier][1];
+
+  var liqP=getPct(['liq']);
+  var savP=getPct(['sav','sav2']);
+  var debtP=getPct(['debt']);
+  var nwP=getPct(['nw']);
+
+  function setCard(id,p,labels,textCls){
+    var lvl=p>=75?0:p>=40?1:2;
+    var fills=['fill-green','fill-amber','fill-rose'];
+    var dots=['🟢','🟡','🔴'];
+    var statuses=['ดีมาก','พอใช้','ต้องปรับ'];
+    document.getElementById('mv-'+id).textContent=labels[lvl];
+    document.getElementById('mv-'+id).className='mcard-val '+textCls;
+    setTimeout(()=>document.getElementById('mf-'+id).style.width=p+'%',100);
+    document.getElementById('mf-'+id).className='mcard-fill '+fills[lvl];
+    document.getElementById('ms-'+id).textContent=dots[lvl]+' '+statuses[lvl];
+  }
+  setCard('liq',liqP,['แข็งแกร่ง','กำลังสร้าง','เปราะบาง'],'c-teal');
+  setCard('sav',savP,['วินัยดี','พอไหว','ต้องปรับ'],'c-amber');
+  setCard('debt',debtP,['ยานเบา','กลาง','ภาระหนัก'],'c-rose');
+  setCard('nw',nwP,['มีอิสระ','กำลังสร้าง','ต้องเร่ง'],'c-indigo');
+
+  document.getElementById('eLogItems').innerHTML=picks.map((p,i)=>{
+    var dot=p.pct>=75?'#10b981':p.pct>=40?'#f59e0b':'#f43f5e';
+    return '<div class="elog-item"><div class="elog-dot" style="background:'+dot+'"></div>'+
+      '<div><div class="elog-q">ข้อ '+(i+1)+': '+p.cat+'</div><div class="elog-a">'+p.a+'</div></div></div>';
   }).join('');
 
-  document.getElementById('quizBody').innerHTML =
-    '<div class="q-category">' + q.cat + '</div>' +
-    '<div class="q-emoji">' + q.emoji + '</div>' +
-    '<div class="q-text">' + q.q + '</div>' +
-    '<div class="choices">' + choicesHtml + '</div>' +
-    '<div class="feedback-box" id="feedbackBox"></div>' +
-    '<div class="next-btn-wrap"><button class="btn-primary" id="nextBtn" style="display:none" onclick="nextQuestion()">ข้อถัดไป →</button></div>';
+  if(score>=4)confetti();
 }
 
-function answer(idx) {
-  if (answered) return;
-  answered = true;
-
-  var q = questions[currentQ];
-  var isCorrect = idx === q.correct;
-  if (isCorrect) score++;
-
-  results.push({ topic: q.topic, correct: isCorrect });
-
-  // style choices
-  document.querySelectorAll('.choice-btn').forEach(function(btn, i) {
-    btn.classList.add('disabled');
-    if (i === q.correct) btn.classList.add('correct');
-    else if (i === idx && !isCorrect) btn.classList.add('wrong');
-  });
-
-  // feedback
-  var fb = document.getElementById('feedbackBox');
-  fb.textContent = isCorrect ? q.feedbackRight : q.feedbackWrong;
-  fb.className = 'feedback-box show ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
-
-  document.getElementById('scoreBadge').textContent = '⭐ ' + score;
-
-  var nextBtn = document.getElementById('nextBtn');
-  nextBtn.style.display = 'block';
-  var isLast = currentQ === questions.length - 1;
-  nextBtn.textContent = isLast ? 'ดูผลลัพธ์ 🎉' : 'ข้อถัดไป →';
-}
-
-function nextQuestion() {
-  currentQ++;
-  if (currentQ >= questions.length) {
-    showScreen('nameform');
-  } else {
-    renderQuestion();
+function confetti(){
+  var c=['#6366f1','#2dd4bf','#f59e0b','#f43f5e','#10b981'];
+  if(!document.getElementById('cf-style')){
+    var s=document.createElement('style');
+    s.id='cf-style';
+    s.textContent='@keyframes cffall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}';
+    document.head.appendChild(s);
   }
-}
-
-function goToResult() {
-  var name = document.getElementById('nameInput').value.trim();
-  showScreen('result');
-
-  var pct = score / questions.length;
-  var title, desc, ringColor;
-
-  if (pct === 1) {
-    title = (name ? name + ' ' : '') + 'เก่งมาก! 🏆';
-    desc = 'คุณรู้เรื่องการเงินดีกว่าคนส่วนใหญ่มาก!\nแต่รู้กับลงมือทำเป็นคนละเรื่อง ลองวิเคราะห์ตัวเลขจริงดูนะ';
-    ringColor = '#F5C842';
-  } else if (pct >= 0.6) {
-    title = (name ? name + ' ' : '') + 'ทำได้ดี! 💪';
-    desc = 'รู้พื้นฐานการเงินดี แต่ยังมีจุดที่ต้องเติมเต็ม\nอยากรู้ว่าสุขภาพการเงินตัวเองอยู่จุดไหน?';
-    ringColor = '#4ECDC4';
-  } else {
-    title = (name ? name + ' ' : '') + 'เริ่มต้นดีกว่าไม่เริ่ม! 🌱';
-    desc = 'ยังมีโอกาสพัฒนาอีกเยอะ! ความรู้การเงินเป็นสิ่งที่เรียนได้\nเริ่มวันนี้ ชีวิตจะต่างออกไปมาก';
-    ringColor = '#FF6B6B';
-  }
-
-  document.getElementById('finalScore').textContent = score;
-  document.getElementById('finalTotal').textContent = '/ ' + questions.length;
-  document.getElementById('resultTitle').textContent = title;
-  document.getElementById('resultDesc').textContent = desc;
-  document.getElementById('result').querySelector('.result-ring').style.borderColor = ringColor;
-  document.getElementById('finalScore').style.color = ringColor;
-
-  // breakdown
-  var topicMap = {
-    liquidity: { label: 'เงินฉุกเฉิน', icon: '💧' },
-    savings: { label: 'การออม', icon: '💰' },
-    debt: { label: 'ภาระหนี้', icon: '🏦' },
-    networth: { label: 'ความมั่งคั่ง', icon: '📈' }
-  };
-
-  var topicResult = {};
-  results.forEach(function(r) {
-    if (!topicResult[r.topic]) topicResult[r.topic] = { correct: 0, total: 0 };
-    topicResult[r.topic].total++;
-    if (r.correct) topicResult[r.topic].correct++;
-  });
-
-  var bdHtml = '';
-  Object.keys(topicMap).forEach(function(k) {
-    if (!topicResult[k]) return;
-    var t = topicMap[k];
-    var ok = topicResult[k].correct === topicResult[k].total;
-    bdHtml += '<div class="rb-item">' +
-      '<div class="rb-icon">' + t.icon + '</div>' +
-      '<div class="rb-label">' + t.label + '</div>' +
-      '<div class="rb-status ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '✅ เข้าใจดี' : '⚠️ ควรทบทวน') + '</div>' +
-      '</div>';
-  });
-
-  document.getElementById('resultBreakdown').innerHTML = bdHtml;
-
-  if (score >= 3) launchConfetti();
-}
-
-function launchConfetti() {
-  var colors = ['#F5C842','#56E39F','#4ECDC4','#FF6B6B','#ffffff'];
-  for (var i = 0; i < 40; i++) {
-    setTimeout(function() {
-      var d = document.createElement('div');
-      d.className = 'confetti-dot';
-      d.style.left = Math.random() * 100 + 'vw';
-      d.style.background = colors[Math.floor(Math.random() * colors.length)];
-      d.style.animationDuration = (1.5 + Math.random() * 2) + 's';
-      d.style.animationDelay = (Math.random() * 0.5) + 's';
-      d.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+  for(var i=0;i<50;i++){
+    setTimeout(()=>{
+      var d=document.createElement('div');
+      d.style.cssText='position:fixed;width:7px;height:7px;border-radius:2px;pointer-events:none;top:-10px;z-index:9999;animation:cffall linear forwards';
+      d.style.left=Math.random()*100+'vw';
+      d.style.background=c[Math.floor(Math.random()*c.length)];
+      d.style.animationDuration=(1.5+Math.random()*2)+'s';
+      d.style.transform='rotate('+(Math.random()*360)+'deg)';
       document.body.appendChild(d);
-      setTimeout(function() { d.remove(); }, 3500);
-    }, i * 40);
+      setTimeout(()=>d.remove(),3500);
+    },i*40);
   }
 }
 
-function playAgain() {
-  document.getElementById('nameInput').value = '';
-  startQuiz();
-}
+function restart(){document.getElementById('nameInput').value='';startQuiz();}
 </script>
 </body>
 </html>
