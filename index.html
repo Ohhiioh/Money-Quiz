@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>เงินเดือนออก... เงินหาย ทำไม? 💸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0D0D14;
+    --card: #161622;
+    --accent: #F5C842;
+    --accent2: #FF6B6B;
+    --accent3: #4ECDC4;
+    --text: #F0EEE9;
+    --muted: #8885A0;
+    --border: rgba(255,255,255,0.08);
+    --green: #56E39F;
+    --red: #FF6B6B;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Kanit', sans-serif;
+    font-weight: 400;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  body { display: flex; flex-direction: column; align-items: center; }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 420px;
+    min-height: 100dvh;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .screen.active { display: flex; }
+
+  /* ========= SPLASH ========= */
+  #splash {
+    background: var(--bg);
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 1.5rem;
+    gap: 0;
+  }
+
+  .splash-emoji {
+    font-size: 72px;
+    animation: float 3s ease-in-out infinite;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .splash-title {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .splash-sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    line-height: 1.6;
+  }
+
+  .badges {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .badge {
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 18px;
+    border-radius: 16px;
+    border: none;
+    background: var(--accent);
+    color: #0D0D14;
+    font-size: 17px;
+    font-weight: 700;
+    font-family: 'Kanit', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary:active { transform: scale(0.97); opacity: 0.9; }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'Kanit', sans-serif;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 10px;
+  }
+  .btn-secondary:active { background: rgba(255,255,255,0.05); }
+
+  .dots-bg {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,200,66,0.08) 0%, transparent 70%);
+    top: -50px;
+    right: -80px;
+    pointer-events: none;
+  }
+
+  /* ========= QUIZ ========= */
+  #quiz {
+    background: var(--bg);
+    padding: 0;
+  }
+
+  .quiz-header {
+    width: 100%;
+    padding: 1.2rem 1.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .q-counter {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .score-badge {
+    padding: 4px 12px;
+    background: rgba(245,200,66,0.12);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .quiz-body {
+    width: 100%;
+    padding: 1.5rem 1.5rem 2rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .q-category {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent3);
+    margin-bottom: 10px;
+  }
+
+  .q-text {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 1.5rem;
+    color: var(--text);
+  }
+
+  .q-emoji {
+    font-size: 42px;
+    margin-bottom: 1rem;
+    display: block;
+    text-align: center;
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .choice-btn {
+    width: 100%;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'Kanit', sans-serif;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .choice-btn:active { transform: scale(0.98); }
+
+  .choice-btn .choice-label {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    color: var(--muted);
+  }
+
+  .choice-btn.correct { border-color: var(--green); background: rgba(86,227,159,0.1); }
+  .choice-btn.correct .choice-label { background: var(--green); border-color: var(--green); color: #0D0D14; }
+  .choice-btn.wrong { border-color: var(--red); background: rgba(255,107,107,0.1); }
+  .choice-btn.wrong .choice-label { background: var(--red); border-color: var(--red); color: white; }
+  .choice-btn.disabled { cursor: default; opacity: 0.55; }
+
+  .feedback-box {
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+  }
+  .feedback-box.show { display: block; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback-box.correct-fb { background: rgba(86,227,159,0.1); border: 1px solid rgba(86,227,159,0.3); color: #56E39F; }
+  .feedback-box.wrong-fb { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); color: #FF9B9B; }
+
+  .next-btn-wrap {
+    margin-top: auto;
+    padding-top: 1rem;
+  }
+
+  /* ========= RESULT ========= */
+  #result {
+    background: var(--bg);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .result-ring {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 4px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    position: relative;
+    animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .result-score {
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .result-total { font-size: 15px; color: var(--muted); }
+
+  .result-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .result-desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    line-height: 1.7;
+  }
+
+  .result-breakdown {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  .rb-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: left;
+  }
+
+  .rb-icon { font-size: 22px; flex-shrink: 0; }
+
+  .rb-label { font-size: 13px; color: var(--muted); flex: 1; }
+
+  .rb-status { font-size: 13px; font-weight: 600; }
+  .rb-status.ok { color: var(--green); }
+  .rb-status.ng { color: var(--red); }
+
+  .cta-box {
+    width: 100%;
+    background: rgba(245,200,66,0.08);
+    border: 1px solid rgba(245,200,66,0.25);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 1.2rem;
+    text-align: center;
+  }
+
+  .cta-box p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .cta-box strong { color: var(--accent); font-weight: 700; }
+
+  .confetti-dot {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    animation: fall linear forwards;
+    top: -10px;
+  }
+
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ========= NAME FORM ========= */
+  #nameform {
+    background: var(--bg);
+    padding: 2rem 1.5rem;
+    justify-content: center;
+    text-align: center;
+    gap: 0;
+  }
+
+  .nf-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .nf-sub { font-size: 14px; color: var(--muted); margin-bottom: 2rem; line-height: 1.6; }
+
+  .nf-input {
+    width: 100%;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 16px;
+    font-family: 'Kanit', sans-serif;
+    font-weight: 500;
+    outline: none;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+  .nf-input:focus { border-color: var(--accent); }
+
+  .skip-link {
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-top: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SPLASH ===== -->
+<div class="screen active" id="splash">
+  <div class="dots-bg"></div>
+  <span class="splash-emoji">💸</span>
+  <div class="splash-title">เงินเดือนออก...<br>เงินหาย ทำไม?</div>
+  <div class="splash-sub" style="margin-top:8px">ทดสอบ IQ การเงินของคุณ<br>5 ข้อ · จบใน 2 นาที</div>
+  <div class="badges">
+    <div class="badge">⏱ 2 นาที</div>
+    <div class="badge">🧠 5 ข้อ</div>
+    <div class="badge">🎁 รับผลวิเคราะห์</div>
+  </div>
+  <div style="width:100%">
+    <button class="btn-primary" onclick="startQuiz()">เริ่มเลย! →</button>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div class="screen" id="quiz">
+  <div class="quiz-header">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="q-counter" id="qCounter">1 / 5</div>
+    <div class="score-badge" id="scoreBadge">⭐ 0</div>
+  </div>
+
+  <div class="quiz-body" id="quizBody"></div>
+</div>
+
+<!-- ===== NAME FORM ===== -->
+<div class="screen" id="nameform">
+  <div class="dots-bg"></div>
+  <div style="font-size:52px;margin-bottom:1rem">🏆</div>
+  <div class="nf-title">ทำได้ดีมาก!</div>
+  <div class="nf-sub">ใส่ชื่อเพื่อรับผลวิเคราะห์<br>สุขภาพการเงินส่วนตัว</div>
+  <input class="nf-input" type="text" id="nameInput" placeholder="ชื่อของคุณ (ไม่บังคับ)" maxlength="30">
+  <button class="btn-primary" onclick="goToResult()">ดูผลลัพธ์ →</button>
+  <div class="skip-link" onclick="goToResult()">ข้ามขั้นตอนนี้</div>
+</div>
+
+<!-- ===== RESULT ===== -->
+<div class="screen" id="result">
+  <div class="dots-bg"></div>
+  <div class="result-ring">
+    <div class="result-score" id="finalScore">0</div>
+    <div class="result-total" id="finalTotal">/ 5</div>
+  </div>
+  <div class="result-title" id="resultTitle"></div>
+  <div class="result-desc" id="resultDesc"></div>
+  <div class="result-breakdown" id="resultBreakdown"></div>
+  <div class="cta-box">
+    <p><strong>🎯 อยากรู้ตัวเลขจริงของตัวเอง?</strong><br>คุยกับผู้เชี่ยวชาญด้านการวางแผนการเงินที่บูธ<br>วิเคราะห์ฟรี · ไม่มีข้อผูกมัด</p>
+  </div>
+  <button class="btn-primary" onclick="playAgain()" style="margin-bottom:10px">เล่นอีกครั้ง 🔄</button>
+  <button class="btn-secondary" onclick="window.close()">ปิด</button>
+</div>
+
+<script>
+var questions = [
+  {
+    cat: "💰 เงินฉุกเฉิน",
+    emoji: "😨",
+    q: "ถ้าตกงานพรุ่งนี้ คุณจะอยู่ได้กี่เดือนโดยไม่ต้องกู้?",
+    choices: ["ไม่ถึง 1 เดือน", "1–2 เดือน", "3–6 เดือน", "มากกว่า 6 เดือน"],
+    correct: 2,
+    feedbackRight: "✅ ถูกต้อง! เงินสำรอง 3–6 เดือนคือเกราะป้องกันขั้นแรก ก่อนคิดเรื่องลงทุน",
+    feedbackWrong: "💡 เกณฑ์มาตรฐาน: ควรมีเงินสำรอง 3–6 เดือน เป็นเกราะก่อนทุกอย่าง",
+    topic: "liquidity"
+  },
+  {
+    cat: "📊 อัตราการออม",
+    emoji: "🐷",
+    q: "คนที่อยากเกษียณมีอิสระ ควรออมกี่เปอร์เซ็นต์ของรายได้?",
+    choices: ["5% ก็พอแล้ว", "อย่างน้อย 10%", "อย่างน้อย 20%", "ยิ่งมากยิ่งดี ไม่มีเกณฑ์"],
+    correct: 2,
+    feedbackRight: "✅ ใช่เลย! 20%+ คือเกณฑ์สำหรับคนอยากเกษียณเร็ว ขั้นต่ำอยู่ที่ 10%",
+    feedbackWrong: "💡 ขั้นต่ำ 10% แต่ถ้าอยากมีอิสระทางการเงินเร็ว ต้องดัน 20% ขึ้นไป",
+    topic: "savings"
+  },
+  {
+    cat: "🏦 ภาระหนี้",
+    emoji: "😅",
+    q: "ถ้าผ่อนหนี้รวมเกิน 50% ของเงินเดือนทุกเดือน หมายความว่าอะไร?",
+    choices: ["ปกติมาก คนส่วนใหญ่เป็นแบบนี้", "เสี่ยง ควรเริ่มแก้ไข", "คุณทำงานเพื่อธนาคาร ไม่ใช่ตัวเอง", "ข้อ 2 และ 3 ถูกทั้งคู่"],
+    correct: 3,
+    feedbackRight: "✅ เข้าใจดีมาก! ภาระหนี้เกิน 50% = ทำงานเพื่อธนาคาร เสี่ยงหนักมาก",
+    feedbackWrong: "💡 ภาระหนี้ไม่ควรเกิน 35–45% หากเกิน 50% ถือว่าวิกฤต ต้องเร่งแก้ไข",
+    topic: "debt"
+  },
+  {
+    cat: "🧮 กฎการออม",
+    emoji: "🤔",
+    q: "วิธีออมเงินที่ได้ผลที่สุดคือวิธีไหน?",
+    choices: ["ออมเงินที่เหลือจากใช้จ่าย", "หักออมทันทีที่เงินเข้า ก่อนใช้", "ลงทุนในสิ่งที่รู้สึกดี", "รอให้รายได้สูงขึ้นก่อนค่อยออม"],
+    correct: 1,
+    feedbackRight: "✅ Pay Yourself First! หักออมก่อนใช้ คือหัวใจของวินัยการเงิน",
+    feedbackWrong: "💡 'Pay Yourself First' — หักออมทันทีที่เงินเข้า ก่อนค่าอาหาร ก่อนทุกอย่าง",
+    topic: "savings"
+  },
+  {
+    cat: "📈 ความมั่งคั่ง",
+    emoji: "💎",
+    q: "สูตรประเมินความมั่งคั่งที่ควรมีตามอายุ (Net Worth Target) คือ?",
+    choices: ["รายได้ต่อปี × 10", "อายุ × รายได้ต่อปี ÷ 10", "เงินเก็บ - หนี้สิน", "ไม่มีสูตรตายตัว"],
+    correct: 1,
+    feedbackRight: "✅ ถูกต้อง! อายุ × รายได้ต่อปี ÷ 10 คือเป้าหมายที่ควรมีตามช่วงอายุ",
+    feedbackWrong: "💡 สูตร: อายุ × รายได้ต่อปี ÷ 10 เช่น อายุ 35 รายได้ปีละ 360,000 บาท → ควรมี 1,260,000 บาท",
+    topic: "networth"
+  }
+];
+
+var currentQ = 0;
+var score = 0;
+var answered = false;
+var results = [];
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  currentQ = 0; score = 0; results = []; answered = false;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var q = questions[currentQ];
+  answered = false;
+
+  document.getElementById('progressFill').style.width = ((currentQ / questions.length) * 100) + '%';
+  document.getElementById('qCounter').textContent = (currentQ + 1) + ' / ' + questions.length;
+  document.getElementById('scoreBadge').textContent = '⭐ ' + score;
+
+  var labels = ['A', 'B', 'C', 'D'];
+  var choicesHtml = q.choices.map(function(c, i) {
+    return '<button class="choice-btn" onclick="answer(' + i + ')" id="choice-' + i + '">' +
+      '<div class="choice-label">' + labels[i] + '</div>' +
+      '<div style="flex:1">' + c + '</div>' +
+      '</button>';
+  }).join('');
+
+  document.getElementById('quizBody').innerHTML =
+    '<div class="q-category">' + q.cat + '</div>' +
+    '<div class="q-emoji">' + q.emoji + '</div>' +
+    '<div class="q-text">' + q.q + '</div>' +
+    '<div class="choices">' + choicesHtml + '</div>' +
+    '<div class="feedback-box" id="feedbackBox"></div>' +
+    '<div class="next-btn-wrap"><button class="btn-primary" id="nextBtn" style="display:none" onclick="nextQuestion()">ข้อถัดไป →</button></div>';
+}
+
+function answer(idx) {
+  if (answered) return;
+  answered = true;
+
+  var q = questions[currentQ];
+  var isCorrect = idx === q.correct;
+  if (isCorrect) score++;
+
+  results.push({ topic: q.topic, correct: isCorrect });
+
+  // style choices
+  document.querySelectorAll('.choice-btn').forEach(function(btn, i) {
+    btn.classList.add('disabled');
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === idx && !isCorrect) btn.classList.add('wrong');
+  });
+
+  // feedback
+  var fb = document.getElementById('feedbackBox');
+  fb.textContent = isCorrect ? q.feedbackRight : q.feedbackWrong;
+  fb.className = 'feedback-box show ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+
+  document.getElementById('scoreBadge').textContent = '⭐ ' + score;
+
+  var nextBtn = document.getElementById('nextBtn');
+  nextBtn.style.display = 'block';
+  var isLast = currentQ === questions.length - 1;
+  nextBtn.textContent = isLast ? 'ดูผลลัพธ์ 🎉' : 'ข้อถัดไป →';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showScreen('nameform');
+  } else {
+    renderQuestion();
+  }
+}
+
+function goToResult() {
+  var name = document.getElementById('nameInput').value.trim();
+  showScreen('result');
+
+  var pct = score / questions.length;
+  var title, desc, ringColor;
+
+  if (pct === 1) {
+    title = (name ? name + ' ' : '') + 'เก่งมาก! 🏆';
+    desc = 'คุณรู้เรื่องการเงินดีกว่าคนส่วนใหญ่มาก!\nแต่รู้กับลงมือทำเป็นคนละเรื่อง ลองวิเคราะห์ตัวเลขจริงดูนะ';
+    ringColor = '#F5C842';
+  } else if (pct >= 0.6) {
+    title = (name ? name + ' ' : '') + 'ทำได้ดี! 💪';
+    desc = 'รู้พื้นฐานการเงินดี แต่ยังมีจุดที่ต้องเติมเต็ม\nอยากรู้ว่าสุขภาพการเงินตัวเองอยู่จุดไหน?';
+    ringColor = '#4ECDC4';
+  } else {
+    title = (name ? name + ' ' : '') + 'เริ่มต้นดีกว่าไม่เริ่ม! 🌱';
+    desc = 'ยังมีโอกาสพัฒนาอีกเยอะ! ความรู้การเงินเป็นสิ่งที่เรียนได้\nเริ่มวันนี้ ชีวิตจะต่างออกไปมาก';
+    ringColor = '#FF6B6B';
+  }
+
+  document.getElementById('finalScore').textContent = score;
+  document.getElementById('finalTotal').textContent = '/ ' + questions.length;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultDesc').textContent = desc;
+  document.getElementById('result').querySelector('.result-ring').style.borderColor = ringColor;
+  document.getElementById('finalScore').style.color = ringColor;
+
+  // breakdown
+  var topicMap = {
+    liquidity: { label: 'เงินฉุกเฉิน', icon: '💧' },
+    savings: { label: 'การออม', icon: '💰' },
+    debt: { label: 'ภาระหนี้', icon: '🏦' },
+    networth: { label: 'ความมั่งคั่ง', icon: '📈' }
+  };
+
+  var topicResult = {};
+  results.forEach(function(r) {
+    if (!topicResult[r.topic]) topicResult[r.topic] = { correct: 0, total: 0 };
+    topicResult[r.topic].total++;
+    if (r.correct) topicResult[r.topic].correct++;
+  });
+
+  var bdHtml = '';
+  Object.keys(topicMap).forEach(function(k) {
+    if (!topicResult[k]) return;
+    var t = topicMap[k];
+    var ok = topicResult[k].correct === topicResult[k].total;
+    bdHtml += '<div class="rb-item">' +
+      '<div class="rb-icon">' + t.icon + '</div>' +
+      '<div class="rb-label">' + t.label + '</div>' +
+      '<div class="rb-status ' + (ok ? 'ok' : 'ng') + '">' + (ok ? '✅ เข้าใจดี' : '⚠️ ควรทบทวน') + '</div>' +
+      '</div>';
+  });
+
+  document.getElementById('resultBreakdown').innerHTML = bdHtml;
+
+  if (score >= 3) launchConfetti();
+}
+
+function launchConfetti() {
+  var colors = ['#F5C842','#56E39F','#4ECDC4','#FF6B6B','#ffffff'];
+  for (var i = 0; i < 40; i++) {
+    setTimeout(function() {
+      var d = document.createElement('div');
+      d.className = 'confetti-dot';
+      d.style.left = Math.random() * 100 + 'vw';
+      d.style.background = colors[Math.floor(Math.random() * colors.length)];
+      d.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+      d.style.animationDelay = (Math.random() * 0.5) + 's';
+      d.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+      document.body.appendChild(d);
+      setTimeout(function() { d.remove(); }, 3500);
+    }, i * 40);
+  }
+}
+
+function playAgain() {
+  document.getElementById('nameInput').value = '';
+  startQuiz();
+}
+</script>
+</body>
+</html>
